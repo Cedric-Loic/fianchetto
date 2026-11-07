@@ -21,7 +21,7 @@ import { Loading } from '../ui/Spinner';
 import { Tabs } from '../ui/Tabs';
 import { BoardLayout } from '../ui/BoardLayout';
 import { SideBadge } from '../ui/SideBadge';
-import { IconBulb, IconNext } from '../ui/icons';
+import { IconBulb, IconChart, IconNext } from '../ui/icons';
 import { RatingDelta, StreakBadge } from '../ui/StreakBadge';
 
 type Phase = 'loading' | 'playing' | 'solved' | 'failed' | 'empty' | 'no-bank';
@@ -63,6 +63,8 @@ export function Puzzles(props: { initialMode?: PuzzleMode; initialTheme?: string
   const [ratingChange, setRatingChange] = useState<{ before: number; after: number } | null>(null);
   const [hint, setHint] = useState<Square | null>(null);
   const [busy, setBusy] = useState(true);
+  // Position affichée : point de départ de l'échiquier d'analyse une fois le puzzle terminé.
+  const [fen, setFen] = useState<string | null>(null);
   const record = useStreak((s) => s.record);
 
   // Statistiques (classement puzzle, disponibilités), rafraîchies à chaque puzzle terminé.
@@ -81,6 +83,7 @@ export function Puzzles(props: { initialMode?: PuzzleMode; initialTheme?: string
       setRatingChange(null);
       setHint(null);
       setProgress(false);
+      setFen(null);
       if (!res.ok) {
         setAttempt(null);
         setPhase(res.error === 'NO_BANK' ? 'no-bank' : 'empty');
@@ -128,6 +131,7 @@ export function Puzzles(props: { initialMode?: PuzzleMode; initialTheme?: string
             showSolution={solutionShown}
             onDone={onDone}
             onProgress={() => setProgress(true)}
+            onPosition={setFen}
             onBusyChange={(b) => {
               setBusy(b);
               // Un coup part : l'indice n'a plus lieu d'être.
@@ -269,6 +273,16 @@ export function Puzzles(props: { initialMode?: PuzzleMode; initialTheme?: string
               >
                 {ended ? 'Puzzle suivant' : 'Passer'}
                 <IconNext size={18} />
+              </Button>
+            )}
+            {ended && fen && (
+              <Button
+                variant="outline"
+                href={`#/analyse/board?fen=${encodeURIComponent(fen)}`}
+                data-testid="puzzle-analyse"
+              >
+                <IconChart size={18} />
+                Analyser la position
               </Button>
             )}
           </div>

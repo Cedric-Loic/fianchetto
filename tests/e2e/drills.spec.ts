@@ -287,6 +287,8 @@ test('puzzles (serveur simulé) : indice, échec, solution à la demande, puis r
   await page.goto('/#/puzzles');
   await expect(page.locator('img[data-square="b6"]')).toHaveAttribute('alt', 'bp');
   await expect(page.getByTestId('side-badge')).toContainText('Tu joues les Blancs');
+  // Pas d'échiquier d'analyse tant que le puzzle est en cours.
+  await expect(page.getByTestId('puzzle-analyse')).toHaveCount(0);
   await page.getByTestId('puzzle-hint').click();
   await expect(page.locator('.sq.selected')).toHaveCount(1);
   // Mauvais coup : échec, solution rejouée seulement sur demande.
@@ -304,4 +306,9 @@ test('puzzles (serveur simulé) : indice, échec, solution à la demande, puis r
   await clickSquare(page, 'a1');
   await clickSquare(page, 'a8');
   await expect(page.getByTestId('puzzle-status')).toContainText('Réussi');
+  // Poursuivre dans l'échiquier d'analyse, sur la position affichée.
+  await page.getByTestId('puzzle-analyse').click();
+  await expect(page).toHaveURL(/#\/analyse\/board\?fen=/);
+  expect(decodeURIComponent(page.url().split('fen=')[1] ?? '')).toBe(MATE);
+  await expect(page.locator('img[data-square="a8"]')).toHaveAttribute('alt', 'wr');
 });

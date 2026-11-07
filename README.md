@@ -185,6 +185,9 @@ Ces exercices ne comptent pas pour le classement puzzle ; « Trouve la menace »
 
 💡 L'indice montre la pièce à jouer ; une réussite avec indice ne compte pas au classement.
 
+🔍 Puzzle terminé : **Analyser la position** ouvre l'échiquier d'analyse (moteur, flèches, variantes)
+sur la position affichée, pour poursuivre librement.
+
 ## 🔒 Le secret, protégé par construction
 
 Le serveur garde seul la **position réelle**, où le pion choisi est une dame. Pour chaque joueur,

@@ -42,11 +42,14 @@ export function PuzzlePlay(props: {
   onProgress?: () => void;
   /** Le plateau attend (coup adverse, réponse du serveur) ou redevient jouable. */
   onBusyChange?: (busy: boolean) => void;
+  /** Position affichée (FEN) après chaque coup joué sur le plateau, solution comprise. */
+  onPosition?: (fen: string) => void;
 }) {
   const { attempt } = props;
   const showLegalMoves = useSettings((s) => s.showLegalMoves);
   const premoveSetting = useSettings((s) => s.premoves);
   const [pieces, setPieces] = useState<DisplayedPiece[]>(() => piecesFromFen(attempt.fenBefore));
+  const [fen, setFen] = useState(attempt.fenBefore);
   const [lastMove, setLastMove] = useState<{ from: Square; to: Square } | null>(null);
   const [legal, setLegal] = useState<LegalMove[]>(attempt.legalMoves);
   const [phase, setPhase] = useState<'setup' | 'playing' | 'busy' | 'done'>('setup');
@@ -65,6 +68,7 @@ export function PuzzlePlay(props: {
   const apply = (step: PuzzleStep) => {
     setPieces((prev) => carryIds(prev, piecesFromFen(step.fen), step.uci));
     setLastMove({ from: step.uci.slice(0, 2) as Square, to: step.uci.slice(2, 4) as Square });
+    setFen(step.fen);
   };
 
   // Coup adverse qui lance le puzzle.
@@ -88,6 +92,9 @@ export function PuzzlePlay(props: {
     solutionShown.current = true;
     solution.forEach((s, i) => later(() => apply(s), SOLUTION_STEP * (i + 1)));
   }, [props.showSolution, solution]);
+
+  const notifyPosition = useEffectEvent((f: string) => props.onPosition?.(f));
+  useEffect(() => notifyPosition(fen), [fen]);
 
   const busy = phase === 'setup' || phase === 'busy';
   const notifyBusy = useEffectEvent((b: boolean) => props.onBusyChange?.(b));
